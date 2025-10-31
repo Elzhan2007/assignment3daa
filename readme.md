@@ -1,4 +1,6 @@
 # Smart City Scheduling System
+**Student:** Yelzhan Zhandos  
+**Group:** SE-2426
 
 ## Overview
 **Smart City Scheduling System** is a comprehensive implementation of graph algorithms designed for city-service task scheduling with dependency management.  
@@ -12,7 +14,7 @@ The system efficiently handles cyclic dependencies through **Strongly Connected 
 | SCC (Kosaraju)    | 38–46       | 38,500 – 1,124,800     | 6–8 vertices | Detected 6 SCCs, found cycle [1,3,2]       |
 | Topological Sort  | 26–32       | 25,200 – 916,100       | 6 vertices   | Component order: [0,4,1,5,2,3]             |
 | Shortest Path     | 45          | 531,800                | 6 vertices   | Min distances from source 0                |
-| Critical Path     | 82          | 439,800                | 6 vertices   | Critical path: [0→1→3→5], length = 12      |
+| Longest Path     | 82          | 439,800                | 6 vertices   | Longest path: [0→1→3→5], length = 12      |
 
 
 ## Dataset Specifications
@@ -126,3 +128,4 @@ This implementation achieves:
 - Accurate time estimation via critical path analysis
 - Scalable performance across multiple graph structures
 - Comprehensive metrics for performance evaluation
+
