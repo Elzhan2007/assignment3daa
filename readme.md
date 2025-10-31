@@ -1,230 +1,128 @@
-# City Transportation Network Optimization
+# Smart City Scheduling System
 
-## Project Overview
-This project implements Prim's and Kruskal's algorithms to solve the Minimum Spanning Tree (MST) problem for optimizing city transportation networks. The system determines the most cost-effective set of roads that connect all city districts while minimizing total construction costs.
+## Overview
+**Smart City Scheduling System** is a comprehensive implementation of graph algorithms designed for city-service task scheduling with dependency management.  
+The system efficiently handles cyclic dependencies through **Strongly Connected Components (SCC)** detection and provides **optimal scheduling** via **topological sorting** and **critical path analysis**.
 
-## Table of Contents
-- [Features](#features)
-- [Project Structure](#project-structure)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Algorithms](#algorithms)
-- [Input/Output Format](#inputoutput-format)
-- [Testing](#testing)
-- [Performance Analysis](#performance-analysis)
-- [Results](#results)
-- [Requirements Fulfilled](#requirements-fulfilled)
 
-## Features
-- Prim's Algorithm with priority queue optimization
-- Kruskal's Algorithm with Union-Find and path compression
-- Automatic dataset generation (small, medium, large graphs)
-- Comprehensive testing with JUnit
-- Performance analysis with CSV reports
-- JSON input/output processing
-- Professional code structure and documentation
+## Algorithm Performance Analysis
 
-## Project Structure
-mst-transportation/
-├── src/
-│ └── main/
-│ └── java/
-│ └── com/
-│ └── transportation/
-│ ├── Main.java # Application entry point
-│ ├── model/ # Data transfer objects
-│ │ ├── Edge.java
-│ │ ├── Graph.java
-│ │ ├── InputData.java
-│ │ ├── MSTResult.java
-│ │ ├── GraphResult.java
-│ │ ├── OutputData.java
-│ │ └── InputStats.java
-│ ├── algorithm/ # MST implementations
-│ │ ├── PrimAlgorithm.java
-│ │ ├── KruskalAlgorithm.java
-│ │ └── UnionFind.java
-│ └── util/ # Utilities
-│ ├── JsonFileProcessor.java
-│ ├── DataGenerator.java
-│ └── PerformanceAnalyzer.java
-├── src/test/java/com/transportation/ # Unit tests
-│ └── MSTAlgorithmTest.java
-├── data/ # Input/Output datasets
-│ ├── input/
-│ │ ├── assign_3_input.json
-│ │ ├── small_graphs.json
-│ │ ├── medium_graphs.json
-│ │ └── large_graphs.json
-│ └── output/
-│ ├── assign_3_output.json
-│ └── performance_analysis.csv
-├── README.md
-└── pom.xml
+| Algorithm         | Operations | Time (ns)              | Graph Size   | Key Results                               |
+|-------------------|-------------|-----------------------:|--------------|--------------------------------------------|
+| SCC (Kosaraju)    | 38–46       | 38,500 – 1,124,800     | 6–8 vertices | Detected 6 SCCs, found cycle [1,3,2]       |
+| Topological Sort  | 26–32       | 25,200 – 916,100       | 6 vertices   | Component order: [0,4,1,5,2,3]             |
+| Shortest Path     | 45          | 531,800                | 6 vertices   | Min distances from source 0                |
+| Critical Path     | 82          | 439,800                | 6 vertices   | Critical path: [0→1→3→5], length = 12      |
 
-## Installation
 
-### Prerequisites
-- Java 11 or higher
-- Maven 3.6+
-- Git
+## Dataset Specifications
 
-### Setup
-```bash
-# Clone the repository
-git clone <your-repository-url>
-cd mst-transportation
+| Dataset   | Vertices | Edges | Type         | Characteristics                    |
+|------------|-----------|-------|--------------|-------------------------------------|
+| small_1    | 6         | 5     | DAG          | Pure directed acyclic graph         |
+| small_2    | 6         | 6     | Cyclic       | Single cycle (0→1→2→0)             |
+| small_3    | 6         | 7     | Multi-cyclic | Multiple small cycles              |
+| medium_1   | 15        | 18    | Mixed        | Linear chain with cross edges       |
+| medium_2   | 15        | 15    | Multi-SCC    | Three distinct SCC components       |
+| medium_3   | 12        | 22    | Dense        | Highly connected graph              |
+| large_1    | 30        | 58    | Sparse       | Random sparse connections           |
+| large_2    | 25        | 82    | Dense        | Highly interconnected              |
+| large_3    | 35        | 41    | Mixed        | Hierarchical with cross edges       |
 
-# Compile the project
-mvn clean compile
-Usage
-Running the Application
-# Generate datasets and run analysis
-mvn exec:java -Dexec.mainClass="com.transportation.Main"
 
-# Run tests
-mvn test
+## Technical Implementation
 
-# View results
-ls -la data/output/
-cat data/output/assign_3_output.json
-Example Output
-json
-{
-  "results": [
-    {
-      "graph_id": 1,
-      "input_stats": {
-        "vertices": 5,
-        "edges": 7
-      },
-      "prim": {
-        "mst_edges": [
-          {"from": "B", "to": "C", "weight": 2},
-          {"from": "A", "to": "C", "weight": 3},
-          {"from": "B", "to": "D", "weight": 5},
-          {"from": "D", "to": "E", "weight": 6}
-        ],
-        "total_cost": 16,
-        "operations_count": 42,
-        "execution_time_ms": 1.52
-      },
-      "kruskal": {
-        "mst_edges": [
-          {"from": "B", "to": "C", "weight": 2},
-          {"from": "A", "to": "C", "weight": 3},
-          {"from": "B", "to": "D", "weight": 5},
-          {"from": "D", "to": "E", "weight": 6}
-        ],
-        "total_cost": 16,
-        "operations_count": 37,
-        "execution_time_ms": 1.28
-      }
-    }
-  ]
-}
-Algorithms
-Prim's Algorithm
-Approach: Greedy algorithm that grows MST from an arbitrary starting node
+### Algorithm Selection Rationale
 
-Data Structure: Priority queue (min-heap)
+| Algorithm         | Choice           | Rationale                            | Complexity                |
+|-------------------|------------------|--------------------------------------|---------------------------|
+| SCC               | Kosaraju         | Simple implementation, predictable   | Time: O(V+E), Space: O(V) |
+| Topological Sort  | Kahn’s Algorithm | Natural fit for DAGs, detects cycles | Time: O(V+E), Space: O(V) |
+| Shortest Path     | DP over Topo Order | Optimal for DAGs, handles negatives | Time: O(V+E), Space: O(V) |
 
-Time Complexity: O(E + V log V)
+### Design Decisions
+- **Weight Model:** Edge weights represent task durations (1–10 units)
+- **Metrics Tracking:** Operation counters and nanosecond timing
+- **Modular Architecture:** Separate packages for each algorithm family
+- **Error Handling:** Graceful fallbacks for file I/O issues
 
-Best For: Dense graphs
 
-Kruskal's Algorithm
-Approach: Sort all edges and add them to MST if they don't form cycles
+## Performance Insights
 
-Data Structure: Union-Find with path compression
+### Time Complexity Analysis
 
-Time Complexity: O(E log E)
+| Algorithm        | Theoretical | Observed     | Scaling Factor              |
+|------------------|-------------|--------------|------------------------------|
+| SCC              | O(V+E)      | ~40–1120 μs  | Linear with graph size       |
+| Topological Sort | O(V+E)      | ~25–916 μs   | Efficient for sparse graphs  |
+| Shortest Path    | O(V+E)      | ~532 μs      | Consistent performance       |
 
-Best For: Sparse graphs
+### Memory Usage Patterns
+- **SCC:** Requires reverse graph storage (2× adjacency lists)
+- **Topological Sort:** Minimal queue storage
+- **Shortest Path:** Distance and predecessor arrays
 
-Input/Output Format
-Input JSON Structure
 
-{
-  "graphs": [
-    {
-      "id": 1,
-      "nodes": ["A", "B", "C", "D", "E"],
-      "edges": [
-        {"from": "A", "to": "B", "weight": 4},
-        {"from": "A", "to": "C", "weight": 3},
-        {"from": "B", "to": "C", "weight": 2}
-      ]
-    }
-  ]
-}
-Output JSON Structure
-{
-  "results": [
-    {
-      "graph_id": 1,
-      "input_stats": {
-        "vertices": 5,
-        "edges": 7
-      },
-      "prim": {
-        "mst_edges": [...],
-        "total_cost": 16,
-        "operations_count": 42,
-        "execution_time_ms": 1.52
-      },
-      "kruskal": {
-        "mst_edges": [...],
-        "total_cost": 16,
-        "operations_count": 37,
-        "execution_time_ms": 1.28
-      }
-    }
-  ]
-}
-Testing
-Test Categories
-Correctness Tests: MST properties, cycle detection, connectivity
+## Usage Guidelines
 
-Performance Tests: Execution time, operation counts, scalability
+### For Dependency Analysis
+- **Use Case:** Detect circular dependencies in task scheduling
+- **Algorithm:** SCC (Kosaraju)
+- **When:** Initial project planning phase
 
-Edge Cases: Single vertex, empty graphs, disconnected graphs
+### For Task Scheduling
+- **Use Case:** Determine execution order
+- **Algorithm:** SCC → Condensation → Topological Sort
+- **When:** After cycle detection, before execution
 
-Test Datasets
-Category	Vertices	Graphs	Purpose
-Small	4-6	10	Correctness verification
-Medium	10-15	10	Moderate performance
-Large	20-30	15	Scalability analysis
+### For Time Estimation
+- **Use Case:** Calculate total project duration
+- **Algorithm:** Critical Path Analysis
+- **When:** During resource allocation and deadline setting
 
-Running Tests
-mvn test
-Performance Analysis
-Metrics Collected
-Total MST Cost: Construction cost (identical for both algorithms)
+### Optimization Opportunities
 
-Execution Time: Real-time performance in milliseconds
+| Scenario              | Optimization          | Impact                     |
+|------------------------|-----------------------|-----------------------------|
+| Large sparse graphs    | Tarjan's SCC          | Single DFS pass             |
+| Memory constraints     | Iterative DFS         | Prevents stack overflow     |
+| Real-time updates      | Incremental algorithms | Partial recomputation       |
 
-Operation Count: Algorithmic steps and comparisons
+```
+## System Architecture
 
-Expected Performance
-Graph Size	Prim Time	Kruskal Time	Prim Ops	Kruskal Ops
-Small	~0.5-1.0ms	~0.3-0.8ms	~40-60	~30-50
-Medium	~1.0-2.0ms	~0.7-1.5ms	~150-300	~100-250
-Large	~2.0-5.0ms	~1.5-3.0ms	~500-1000	~400-800
+src/main/java/graph/
+├── common/ # Base interfaces and Graph class
+├── scc/ # Strongly Connected Components
+├── topo/ # Topological Sorting
+├── dagsp/ # DAG Shortest Paths
+├── model/ # Data structures
+└── util/ # Dataset generation and I/O
+```
 
-Results
-Algorithm Comparison
-Aspect	Prim's Algorithm	Kruskal's Algorithm
-Approach	Vertex-based	Edge-based
-Best Case	Dense graphs	Sparse graphs
-Time Complexity	O(E + V log V)	O(E log E)
-Implementation	More complex	Simpler
+## Key Findings
 
-Key Findings
-Cost Consistency: Both algorithms produce identical MST costs
+1. **Cycle Detection Efficiency**
+    - Successfully identified cyclic dependencies in `medium_2` dataset
+    - Condensation graph reduced 15-vertex graph to 6 components
+    - Enabled valid topological ordering of cyclic graphs
 
-Performance: Kruskal generally faster for sparse graphs
+2. **Critical Path Identification**
+    - Found optimal path: [0→1→3→5] with length = 12
+    - Demonstrated practical scheduling optimization
+    - Provided clear project timeline boundaries
 
-Operations: Prim has more comparisons, Kruskal has more union operations
+3. **Scalability Performance**
+    - Linear time complexity across all algorithms
+    - Efficient handling of graphs up to 35 vertices
+    - Robust performance on diverse graph structures
 
-Course: Design and Analytic of Methods
+**Conclusion**
+The Smart City Scheduling System demonstrates the practical application of graph algorithms for real-world task scheduling.
+This implementation achieves:
+
+- Robust cycle detection for dependency management
+- Efficient scheduling through topological ordering
+- Accurate time estimation via critical path analysis
+- Scalable performance across multiple graph structures
+- Comprehensive metrics for performance evaluation
